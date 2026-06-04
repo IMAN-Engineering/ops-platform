@@ -13,24 +13,23 @@
 // limitations under the License.
 //
 
+import activity from '@hcengineering/activity'
 import { type Builder } from '@hcengineering/model'
+import chunter from '@hcengineering/model-chunter'
 import core from '@hcengineering/model-core'
 import imanCore from '@hcengineering/iman-core'
 
-import { TApprovalAction, TApprovalChain, TApprovalStep, TTicket } from './types'
+import { TApprovalAction, TApprovalChain, TApprovalStep, TCatalogItem, TTicket } from './types'
 import { defineRolesAndSpaceType } from './roles'
 import { defineDefaultChains } from './chains'
+import { defineCatalog } from './catalog'
 
 export { imanCoreId } from '@hcengineering/iman-core'
 export { default } from '@hcengineering/iman-core'
 export * from './types'
 
 export function createModel (builder: Builder): void {
-  builder.createModel(TTicket, TApprovalChain, TApprovalStep, TApprovalAction)
-
-  defineRolesAndSpaceType(builder)
-
-  defineDefaultChains(builder)
+  builder.createModel(TTicket, TApprovalChain, TApprovalStep, TApprovalAction, TCatalogItem)
 
   // Sequence backing the auto-generated `ITO-N` ticket key (TypeIdentifier).
   builder.createDoc(
@@ -43,4 +42,18 @@ export function createModel (builder: Builder): void {
     },
     imanCore.sequence.Ticket
   )
+
+  // Comments thread on tickets — register as an activity doc and mount the
+  // chunter message input (gives the detail page a free comments thread).
+  builder.mixin(imanCore.class.Ticket, core.class.Class, activity.mixin.ActivityDoc, {})
+  builder.createDoc(activity.class.ActivityExtension, core.space.Model, {
+    ofClass: imanCore.class.Ticket,
+    components: { input: { component: chunter.component.ChatMessageInput } }
+  })
+
+  defineRolesAndSpaceType(builder)
+
+  defineDefaultChains(builder)
+
+  defineCatalog(builder)
 }

@@ -19,6 +19,8 @@ import type { AnyComponent } from '@hcengineering/ui/src/types'
 
 export default mergeIds(itopsId, itops, {
   component: {
-    Tickets: '' as AnyComponent
+    Tickets: '' as AnyComponent,
+    NewDeviceTicket: '' as AnyComponent,
+    TicketDetail: '' as AnyComponent
   }
 })

@@ -140,6 +140,37 @@ export interface ApprovalAction extends Doc {
 export interface ITOpsSpace extends TypedSpace {}
 
 /**
+ * Kind of catalog entry. Phase 2 only uses DEVICE_MODEL; APP / VENDOR are
+ * placeholders for future domain plugins.
+ * @public
+ */
+export type CatalogKind = 'DEVICE_MODEL' | 'APP' | 'VENDOR'
+
+/**
+ * Free-form JSONB-style attributes. Phase 2 only reads category / image; each
+ * domain layers its own typed wrapper on top.
+ * @public
+ */
+export interface CatalogAttrs {
+  category?: string
+  image?: string
+  [key: string]: unknown
+}
+
+/**
+ * Shared catalog entry (device models, apps, vendors). Lives in iman-core
+ * because multiple domain plugins consume it.
+ * @public
+ */
+export interface CatalogItem extends Doc {
+  kind: CatalogKind
+  name: string
+  description?: string
+  attrs: CatalogAttrs
+  active: boolean
+}
+
+/**
  * @public
  */
 export const imanCoreId = 'iman-core' as Plugin
@@ -153,7 +184,8 @@ const imanCore = plugin(imanCoreId, {
     ApprovalChain: '' as Ref<Class<ApprovalChain>>,
     ApprovalStep: '' as Ref<Class<ApprovalStep>>,
     ApprovalAction: '' as Ref<Class<ApprovalAction>>,
-    ITOpsSpace: '' as Ref<Class<ITOpsSpace>>
+    ITOpsSpace: '' as Ref<Class<ITOpsSpace>>,
+    CatalogItem: '' as Ref<Class<CatalogItem>>
   },
   mixin: {
     // RolesAssignment holder — the SpaceType's targetClass.

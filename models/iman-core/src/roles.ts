@@ -67,4 +67,21 @@ export function defineRolesAndSpaceType (builder: Builder): void {
     },
     imanCore.spaceType.ITOpsTickets
   )
+
+  // Default space all Phase 2 tickets live in. Role members (HelpDesk, etc.)
+  // are assigned post-deploy via Huly's space members UI.
+  builder.createDoc(
+    imanCore.class.ITOpsSpace,
+    core.space.Model,
+    {
+      name: 'ITOps',
+      description: 'Internal-ops tickets',
+      private: false,
+      archived: false,
+      members: [],
+      autoJoin: true,
+      type: imanCore.spaceType.ITOpsTickets
+    },
+    imanCore.space.ITOps
+  )
 }

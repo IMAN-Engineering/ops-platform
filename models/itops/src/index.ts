@@ -13,12 +13,14 @@
 // limitations under the License.
 //
 
-import { type Builder, Mixin } from '@hcengineering/model'
+import { type Ref } from '@hcengineering/core'
+import { type Builder, Mixin, Prop, TypeRef } from '@hcengineering/model'
 import core from '@hcengineering/model-core'
 import view from '@hcengineering/model-view'
 import workbench from '@hcengineering/model-workbench'
 import { getEmbeddedLabel } from '@hcengineering/platform'
 import imanCore, { TTicket } from '@hcengineering/model-iman-core'
+import { type CatalogItem } from '@hcengineering/iman-core'
 import { type DeviceTicket, itopsId } from '@hcengineering/itops'
 
 import itops from '@hcengineering/itops-resources/src/plugin'
@@ -27,15 +29,23 @@ export { itopsId } from '@hcengineering/itops'
 export { default } from '@hcengineering/itops'
 
 /**
- * Phase 0 DeviceTicket Mixin — zero own fields. Proves a domain plugin can
- * mix onto the shared iman-core.class.Ticket Class across package boundaries.
+ * Device request mixin on iman-core.class.Ticket. Phase 2: the requested device
+ * model. (accessories[] and assignedAsset are Phase 2.5.)
  * @public
  */
 @Mixin(itops.mixin.DeviceTicket, imanCore.class.Ticket)
-export class TDeviceTicket extends TTicket implements DeviceTicket {}
+export class TDeviceTicket extends TTicket implements DeviceTicket {
+  @Prop(TypeRef(imanCore.class.CatalogItem), getEmbeddedLabel('Device model'))
+    model!: Ref<CatalogItem>
+}
 
 export function createModel (builder: Builder): void {
   builder.createModel(TDeviceTicket)
+
+  // Ticket detail opens in a side panel (DocNavLink / openDoc resolve to this).
+  builder.mixin(imanCore.class.Ticket, core.class.Class, view.mixin.ObjectPanel, {
+    component: itops.component.TicketDetail
+  })
 
   builder.createDoc(
     workbench.class.Application,
@@ -46,7 +56,19 @@ export function createModel (builder: Builder): void {
       alias: itopsId,
       hidden: false,
       position: 'top',
-      component: itops.component.Tickets
+      component: itops.component.Tickets,
+      navigatorModel: {
+        specials: [
+          {
+            id: 'tickets',
+            label: getEmbeddedLabel('Tickets'),
+            icon: view.icon.Views,
+            component: itops.component.Tickets,
+            position: 'top'
+          }
+        ],
+        spaces: []
+      }
     },
     itops.app.ITOps
   )

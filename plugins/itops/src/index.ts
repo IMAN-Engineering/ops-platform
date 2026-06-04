@@ -14,16 +14,18 @@
 //
 
 import type { Doc, Mixin, Ref } from '@hcengineering/core'
-import type { Ticket } from '@hcengineering/iman-core'
+import type { CatalogItem, Ticket } from '@hcengineering/iman-core'
 import type { Plugin } from '@hcengineering/platform'
 import { plugin } from '@hcengineering/platform'
 
 /**
- * Phase 0 device ticket — zero own fields. Proves the cross-plugin Mixin
- * pattern (a Mixin on iman-core.class.Ticket) compiles.
+ * A device request. Phase 2 adds the requested device model; accessories and
+ * the assigned asset are Phase 2.5.
  * @public
  */
-export interface DeviceTicket extends Ticket {}
+export interface DeviceTicket extends Ticket {
+  model: Ref<CatalogItem>
+}
 
 /**
  * @public

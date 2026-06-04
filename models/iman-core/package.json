@@ -34,9 +34,11 @@
     "ts-jest": "^29.1.1"
   },
   "dependencies": {
+    "@hcengineering/activity": "workspace:^0.7.423",
     "@hcengineering/core": "workspace:^0.7.423",
     "@hcengineering/iman-core": "workspace:^0.7.423",
     "@hcengineering/model": "workspace:^0.7.423",
+    "@hcengineering/model-chunter": "workspace:^0.7.423",
     "@hcengineering/model-core": "workspace:^0.7.423",
     "@hcengineering/platform": "workspace:^0.7.423"
   }
