@@ -1156,6 +1156,21 @@
       "shouldPublish": false
     },
     {
+      "packageName": "@hcengineering/server-iman-core",
+      "projectFolder": "server-plugins/iman-core",
+      "shouldPublish": false
+    },
+    {
+      "packageName": "@hcengineering/server-iman-core-resources",
+      "projectFolder": "server-plugins/iman-core-resources",
+      "shouldPublish": false
+    },
+    {
+      "packageName": "@hcengineering/model-server-iman-core",
+      "projectFolder": "models/server-iman-core",
+      "shouldPublish": false
+    },
+    {
       "packageName": "@hcengineering/lead",
       "projectFolder": "plugins/lead",
       "shouldPublish": false

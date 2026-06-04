@@ -13,6 +13,7 @@ import { serverGithubId } from '@hcengineering/server-github'
 import { serverGmailId } from '@hcengineering/server-gmail'
 import { serverGuestId } from '@hcengineering/server-guest'
 import { serverHrId } from '@hcengineering/server-hr'
+import { serverImanCoreId } from '@hcengineering/server-iman-core'
 import { serverInventoryId } from '@hcengineering/server-inventory'
 import { serverLeadId } from '@hcengineering/server-lead'
 import { serverLoveId } from '@hcengineering/server-love'
@@ -40,6 +41,7 @@ export function registerServerPlugins (): void {
   addLocation(serverChunterId, () => import('@hcengineering/server-chunter-resources'))
   addLocation(serverInventoryId, () => import('@hcengineering/server-inventory-resources'))
   addLocation(serverLeadId, () => import('@hcengineering/server-lead-resources'))
+  addLocation(serverImanCoreId, () => import('@hcengineering/server-iman-core-resources'))
   addLocation(serverRecruitId, () => import('@hcengineering/server-recruit-resources'))
   addLocation(serverTaskId, () => import('@hcengineering/server-task-resources'))
   addLocation(serverTrackerId, () => import('@hcengineering/server-tracker-resources'))

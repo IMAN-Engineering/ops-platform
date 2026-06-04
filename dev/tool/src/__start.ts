@@ -34,6 +34,7 @@ import { serverDriveId } from '@hcengineering/server-drive'
 import { serverGmailId } from '@hcengineering/server-gmail'
 import { serverGuestId } from '@hcengineering/server-guest'
 import { serverHrId } from '@hcengineering/server-hr'
+import { serverImanCoreId } from '@hcengineering/server-iman-core'
 import { serverInventoryId } from '@hcengineering/server-inventory'
 import { serverLeadId } from '@hcengineering/server-lead'
 import { serverNotificationId } from '@hcengineering/server-notification'
@@ -55,6 +56,7 @@ addLocation(serverNotificationId, () => import('@hcengineering/server-notificati
 addLocation(serverChunterId, () => import('@hcengineering/server-chunter-resources'))
 addLocation(serverInventoryId, () => import('@hcengineering/server-inventory-resources'))
 addLocation(serverLeadId, () => import('@hcengineering/server-lead-resources'))
+addLocation(serverImanCoreId, () => import('@hcengineering/server-iman-core-resources'))
 addLocation(serverRecruitId, () => import('@hcengineering/server-recruit-resources'))
 addLocation(serverSettingId, () => import('@hcengineering/server-setting-resources'))
 addLocation(serverTaskId, () => import('@hcengineering/server-task-resources'))
