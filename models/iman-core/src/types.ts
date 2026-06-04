@@ -37,6 +37,7 @@ import {
   TypeIdentifier,
   TypeMarkup,
   TypeNumber,
+  TypeRecord,
   TypeRef,
   TypeString
 } from '@hcengineering/model'
@@ -49,6 +50,9 @@ import imanCore, {
   type ApprovalStep,
   type ApprovalStepMode,
   type ApproverType,
+  type CatalogAttrs,
+  type CatalogItem,
+  type CatalogKind,
   type ITOpsSpace,
   type Ticket,
   type TicketPriority,
@@ -219,4 +223,30 @@ export class TITOpsSpace extends TTypedSpace implements ITOpsSpace {}
 @Mixin(imanCore.mixin.ITOpsSpaceTypeData, imanCore.class.ITOpsSpace)
 export class TITOpsSpaceTypeData extends TITOpsSpace implements RolesAssignment {
   [key: Ref<Role>]: AccountUuid[]
+}
+
+/**
+ * Shared catalog entry (device models, apps, vendors). DOMAIN_MODEL config in
+ * Phase 2; a runtime-managed catalog is a later-phase concern.
+ * @public
+ */
+@Model(imanCore.class.CatalogItem, core.class.Doc, DOMAIN_MODEL)
+export class TCatalogItem extends TDoc implements CatalogItem {
+  @Prop(TypeString(), getEmbeddedLabel('Kind'))
+  @Index(IndexKind.Indexed)
+    kind!: CatalogKind
+
+  @Prop(TypeString(), getEmbeddedLabel('Name'))
+  @Index(IndexKind.FullText)
+    name!: string
+
+  @Prop(TypeString(), getEmbeddedLabel('Description'))
+    description?: string
+
+  @Prop(TypeRecord(), getEmbeddedLabel('Attributes'))
+    attrs!: CatalogAttrs
+
+  @Prop(TypeBoolean(), getEmbeddedLabel('Active'))
+  @Index(IndexKind.Indexed)
+    active!: boolean
 }

@@ -8513,6 +8513,9 @@ importers:
 
   ../../models/iman-core:
     dependencies:
+      '@hcengineering/activity':
+        specifier: workspace:^0.7.423
+        version: link:../../plugins/activity
       '@hcengineering/core':
         specifier: workspace:^0.7.423
         version: link:../../foundations/core/packages/core
@@ -8522,6 +8525,9 @@ importers:
       '@hcengineering/model':
         specifier: workspace:^0.7.423
         version: link:../../foundations/core/packages/model
+      '@hcengineering/model-chunter':
+        specifier: workspace:^0.7.423
+        version: link:../chunter
       '@hcengineering/model-core':
         specifier: workspace:^0.7.423
         version: link:../core
@@ -22880,12 +22886,27 @@ importers:
       '@hcengineering/itops':
         specifier: workspace:^0.7.423
         version: link:../itops
+      '@hcengineering/panel':
+        specifier: workspace:^0.7.423
+        version: link:../../packages/panel
       '@hcengineering/platform':
         specifier: workspace:^0.7.423
         version: link:../../foundations/core/packages/platform
+      '@hcengineering/presentation':
+        specifier: workspace:^0.7.423
+        version: link:../../packages/presentation
+      '@hcengineering/text':
+        specifier: workspace:^0.7.423
+        version: link:../../foundations/core/packages/text
+      '@hcengineering/text-editor-resources':
+        specifier: workspace:^0.7.423
+        version: link:../text-editor-resources
       '@hcengineering/ui':
         specifier: workspace:^0.7.423
         version: link:../../packages/ui
+      '@hcengineering/view-resources':
+        specifier: workspace:^0.7.423
+        version: link:../view-resources
       svelte:
         specifier: ^4.2.20
         version: 4.2.20
