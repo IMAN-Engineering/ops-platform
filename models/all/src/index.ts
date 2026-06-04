@@ -33,6 +33,8 @@ import gmail, { gmailId, createModel as gmailModel } from '@hcengineering/model-
 import { guestId, createModel as guestModel } from '@hcengineering/model-guest'
 import hr, { hrId, createModel as hrModel } from '@hcengineering/model-hr'
 import inventory, { inventoryId, createModel as inventoryModel } from '@hcengineering/model-inventory'
+import { imanCoreId, createModel as imanCoreModel } from '@hcengineering/model-iman-core'
+import { itopsId, createModel as itopsModel } from '@hcengineering/model-itops'
 import lead, { leadId, createModel as leadModel } from '@hcengineering/model-lead'
 import { mediaId, createModel as mediaModel } from '@hcengineering/model-media'
 import notification, { notificationId, createModel as notificationModel } from '@hcengineering/model-notification'
@@ -261,6 +263,10 @@ export default function buildModel (): Builder {
         classFilter: defaultFilter
       }
     ],
+    // IMAN internal-ops platform (Phase 0 scaffold). iman-core must precede
+    // itops: itops's DeviceTicket Mixin targets iman-core.class.Ticket.
+    [imanCoreModel, imanCoreId],
+    [itopsModel, itopsId],
     [
       gmailModel,
       gmailId,

@@ -38,6 +38,7 @@ import guest, { guestId } from '@hcengineering/guest'
 import { hrId } from '@hcengineering/hr'
 import { imageCropperId } from '@hcengineering/image-cropper'
 import { inventoryId } from '@hcengineering/inventory'
+import { itopsId } from '@hcengineering/itops'
 import { leadId } from '@hcengineering/lead'
 import login, { loginId } from '@hcengineering/login'
 import love, { loveId } from '@hcengineering/love'
@@ -584,6 +585,7 @@ export async function configurePlatform() {
   )
   addLocation(settingId, async () => await import(/* webpackChunkName: "setting" */ '@hcengineering/setting-resources'))
   addLocation(leadId, async () => await import(/* webpackChunkName: "lead" */ '@hcengineering/lead-resources'))
+  addLocation(itopsId, async () => await import(/* webpackChunkName: "itops" */ '@hcengineering/itops-resources'))
   addLocation(
     telegramId,
     async () => await import(/* webpackChunkName: "telegram" */ '@hcengineering/telegram-resources')

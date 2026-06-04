@@ -1131,6 +1131,31 @@
       "shouldPublish": false
     },
     {
+      "packageName": "@hcengineering/iman-core",
+      "projectFolder": "plugins/iman-core",
+      "shouldPublish": false
+    },
+    {
+      "packageName": "@hcengineering/model-iman-core",
+      "projectFolder": "models/iman-core",
+      "shouldPublish": false
+    },
+    {
+      "packageName": "@hcengineering/itops",
+      "projectFolder": "plugins/itops",
+      "shouldPublish": false
+    },
+    {
+      "packageName": "@hcengineering/itops-resources",
+      "projectFolder": "plugins/itops-resources",
+      "shouldPublish": false
+    },
+    {
+      "packageName": "@hcengineering/model-itops",
+      "projectFolder": "models/itops",
+      "shouldPublish": false
+    },
+    {
       "packageName": "@hcengineering/lead",
       "projectFolder": "plugins/lead",
       "shouldPublish": false
