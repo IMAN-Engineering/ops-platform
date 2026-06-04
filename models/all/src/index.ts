@@ -60,6 +60,7 @@ import { serverDriveId, createModel as serverDriveModel } from '@hcengineering/m
 import { serverGmailId, createModel as serverGmailModel } from '@hcengineering/model-server-gmail'
 import { serverGuestId, createModel as serverGuestModel } from '@hcengineering/model-server-guest'
 import { serverHrId, createModel as serverHrModel } from '@hcengineering/model-server-hr'
+import { serverImanCoreId, createModel as serverImanCoreModel } from '@hcengineering/model-server-iman-core'
 import { serverInventoryId, createModel as serverInventoryModel } from '@hcengineering/model-server-inventory'
 import { serverLeadId, createModel as serverLeadModel } from '@hcengineering/model-server-lead'
 import { serverNotificationId, createModel as serverNotificationModel } from '@hcengineering/model-server-notification'
@@ -540,6 +541,7 @@ export default function buildModel (): Builder {
     [serveSettingModel, serverSettingId],
     [serverChunterModel, serverChunterId],
     [serverInventoryModel, serverInventoryId],
+    [serverImanCoreModel, serverImanCoreId],
     [serverLeadModel, serverLeadId],
     [serverTagsModel, serverTagsId],
     [serverTaskModel, serverTaskId],

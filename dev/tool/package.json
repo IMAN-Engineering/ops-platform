@@ -125,6 +125,8 @@
     "@hcengineering/server-gmail-resources": "workspace:^0.7.423",
     "@hcengineering/server-hr": "workspace:^0.7.423",
     "@hcengineering/server-hr-resources": "workspace:^0.7.423",
+    "@hcengineering/server-iman-core": "workspace:^0.7.423",
+    "@hcengineering/server-iman-core-resources": "workspace:^0.7.423",
     "@hcengineering/server-inventory": "workspace:^0.7.423",
     "@hcengineering/server-inventory-resources": "workspace:^0.7.423",
     "@hcengineering/server-lead": "workspace:^0.7.423",
