@@ -18,7 +18,7 @@ import core from '@hcengineering/model-core'
 import { getEmbeddedLabel } from '@hcengineering/platform'
 import imanCore, { IMAN_ROLES } from '@hcengineering/iman-core'
 
-import { TITOpsSpaceTypeData } from './types'
+import { TITOpsSpace, TITOpsSpaceTypeData } from './types'
 
 /**
  * Seeds the ITOpsTickets SpaceType, its descriptor and targetClass mixin, plus
@@ -26,7 +26,7 @@ import { TITOpsSpaceTypeData } from './types'
  * (roles exist as data + membership anchors for approver eligibility).
  */
 export function defineRolesAndSpaceType (builder: Builder): void {
-  builder.createModel(TITOpsSpaceTypeData)
+  builder.createModel(TITOpsSpace, TITOpsSpaceTypeData)
 
   builder.createDoc(
     core.class.SpaceTypeDescriptor,
