@@ -34,7 +34,7 @@ export function createModel (builder: Builder): void {
   // Sequence backing the auto-generated `ITO-N` ticket key (TypeIdentifier).
   builder.createDoc(
     core.class.CustomSequence,
-    core.space.Workspace,
+    core.space.Model,
     {
       attachedTo: imanCore.class.Ticket,
       sequence: 0,
