@@ -38,10 +38,14 @@
     "svelte-eslint-parser": "^0.33.1"
   },
   "dependencies": {
+    "@hcengineering/contact": "workspace:^0.7.423",
+    "@hcengineering/contact-resources": "workspace:^0.7.423",
     "@hcengineering/core": "workspace:^0.7.423",
     "@hcengineering/iman-core": "workspace:^0.7.423",
     "@hcengineering/itops": "workspace:^0.7.423",
     "@hcengineering/panel": "workspace:^0.7.423",
+    "@hcengineering/tracker": "workspace:^0.7.423",
+    "@hcengineering/view": "workspace:^0.7.423",
     "@hcengineering/platform": "workspace:^0.7.423",
     "@hcengineering/presentation": "workspace:^0.7.423",
     "@hcengineering/text": "workspace:^0.7.423",

@@ -13,151 +13,169 @@
 // limitations under the License.
 -->
 <script lang="ts">
-  import { getCurrentAccount, SortingOrder } from '@hcengineering/core'
+  import core, { type Doc, type FindOptions, getCurrentAccount, type Ref, SortingOrder } from '@hcengineering/core'
   import { createQuery } from '@hcengineering/presentation'
   import { getEmbeddedLabel } from '@hcengineering/platform'
-  import { Button, Header, Label, Scroller, showPopup } from '@hcengineering/ui'
-  import { DocNavLink } from '@hcengineering/view-resources'
+  import { Button, Header, Label, Scroller, Section, showPopup } from '@hcengineering/ui'
+  import { List, ListSelectionProvider, type SelectDirection, ViewletsSettingButton } from '@hcengineering/view-resources'
+  import view, { type Viewlet, type ViewletPreference, type ViewOptions } from '@hcengineering/view'
   import imanCore, { type ITOpsSpace, type Ticket } from '@hcengineering/iman-core'
 
   import { canApproveStep, getStep, myRolesOnSpace } from '../eligibility'
+  import itops from '../plugin'
   import NewDeviceTicket from './NewDeviceTicket.svelte'
 
   const me = getCurrentAccount().uuid
 
-  const myReqQuery = createQuery()
   const reviewQuery = createQuery()
   const spaceQuery = createQuery()
+  const preferenceQuery = createQuery()
 
-  let myRequests: Ticket[] = []
   let inReview: Ticket[] = []
   let spaces: ITOpsSpace[] = []
 
-  $: myReqQuery.query(
-    imanCore.class.Ticket,
-    { requester: me },
-    (r) => {
-      myRequests = r
-    },
-    { sort: { modifiedOn: SortingOrder.Descending } }
-  )
-  $: reviewQuery.query(
-    imanCore.class.Ticket,
-    { status: 'IN_REVIEW' },
-    (r) => {
-      inReview = r
-    },
-    { sort: { modifiedOn: SortingOrder.Descending } }
-  )
+  $: reviewQuery.query(imanCore.class.Ticket, { status: 'IN_REVIEW' }, (r) => {
+    inReview = r
+  })
   $: spaceQuery.query(imanCore.class.ITOpsSpace, {}, (r) => {
     spaces = r
   })
 
   // "Pending my action": in-review tickets whose current step I'm eligible for.
+  // The eligibility check is client-side, so we feed the resolved ids into the
+  // List as a `$in` query rather than expressing it server-side.
   $: pending = inReview.filter((t) => {
     const space = spaces.find((s) => s._id === t.space)
     if (space === undefined) return false
     return canApproveStep(getStep(t.currentStep), me, myRolesOnSpace(space, me))
   })
+  $: pendingQuery = { _id: { $in: pending.map((t) => t._id) } }
+  $: myQuery = { requester: me }
+
+  const options: FindOptions<Ticket> = { sort: { modifiedOn: SortingOrder.Descending } }
+
+  let viewlet: Viewlet | undefined
+  let viewOptions: ViewOptions | undefined
+  let preference: ViewletPreference | undefined
+  $: preferenceQuery.query(
+    view.class.ViewletPreference,
+    { space: core.space.Workspace, attachedTo: itops.viewlet.Tickets },
+    (r) => {
+      preference = r[0]
+    }
+  )
+
+  let pendingList: List
+  let myList: List
+  let myDocs: Ticket[] = []
+  let myProvided = false
+  let pendingProvided = false
+
+  const pendingProvider = new ListSelectionProvider(
+    (offset: 1 | -1 | 0, of?: Doc, dir?: SelectDirection, noScroll?: boolean) => {
+      if (dir === 'vertical') pendingList?.select(offset, of, noScroll)
+    }
+  )
+  const myProvider = new ListSelectionProvider(
+    (offset: 1 | -1 | 0, of?: Doc, dir?: SelectDirection, noScroll?: boolean) => {
+      if (dir === 'vertical') myList?.select(offset, of, noScroll)
+    }
+  )
+  const pendingSelection = pendingProvider.selection
+  const mySelection = myProvider.selection
 
   function newRequest (): void {
     showPopup(NewDeviceTicket, {}, 'top')
   }
-
-  function ago (ts: number): string {
-    const mins = Math.floor((Date.now() - ts) / 60000)
-    if (mins < 1) return 'just now'
-    if (mins < 60) return `${mins}m`
-    const hrs = Math.floor(mins / 60)
-    if (hrs < 24) return `${hrs}h`
-    return `${Math.floor(hrs / 24)}d`
-  }
 </script>
 
 <Header adaptive={'disabled'}>
-  <span class="title"><Label label={getEmbeddedLabel('Tickets')} /></span>
+  <span class="fs-title"><Label label={getEmbeddedLabel('Tickets')} /></span>
   <svelte:fragment slot="actions">
+    <ViewletsSettingButton
+      bind:viewOptions
+      bind:viewlet
+      bind:preference
+      kind={'tertiary'}
+      viewletQuery={{ _id: itops.viewlet.Tickets }}
+    />
     <Button label={getEmbeddedLabel('+ Request')} kind={'primary'} on:click={newRequest} />
   </svelte:fragment>
 </Header>
 
 <Scroller>
-  <section>
-    <div class="section-title"><Label label={getEmbeddedLabel('Pending my action')} /></div>
-    {#if pending.length === 0}
-      <div class="empty"><Label label={getEmbeddedLabel('No tickets need your attention')} /></div>
-    {:else}
-      {#each pending as t (t._id)}
-        <div class="ticket-row">
-          <DocNavLink object={t}><span class="key">{t.key}</span></DocNavLink>
-          <span class="grow">{t.title}</span>
-          <span class="muted">{t.type}</span>
-          <span class="muted">{t.priority}</span>
-          <span class="muted">{t.requester}</span>
-          <span class="muted">{ago(t.modifiedOn)}</span>
-        </div>
-      {/each}
-    {/if}
-  </section>
+  <Section label={getEmbeddedLabel('Pending my action')} spaceBeforeContent>
+    <svelte:fragment slot="header">
+      <span class="antiSection-header__counter ml-2">{pending.length}</span>
+    </svelte:fragment>
+    <svelte:fragment slot="content">
+      {#if viewOptions !== undefined && viewlet !== undefined}
+        <List
+          bind:this={pendingList}
+          readonly
+          _class={imanCore.class.Ticket}
+          {viewOptions}
+          baseMenuClass={imanCore.class.Ticket}
+          viewOptionsConfig={viewlet.viewOptions?.other}
+          config={preference?.config ?? viewlet.config}
+          configurations={undefined}
+          query={pendingQuery}
+          {options}
+          flatHeaders
+          disableHeader
+          listProvider={pendingProvider}
+          selectedObjectIds={$pendingSelection ?? []}
+          on:row-focus={(e) => pendingProvider.updateFocus(e.detail ?? undefined)}
+          on:content={(e) => {
+            pendingProvided = true
+            pendingProvider.update(e.detail)
+          }}
+        />
+        {#if pendingProvided && pending.length === 0}
+          <div class="flex-center content-color p-4">
+            <Label label={getEmbeddedLabel('No tickets need your attention')} />
+          </div>
+        {/if}
+      {/if}
+    </svelte:fragment>
+  </Section>
 
-  <section>
-    <div class="section-title"><Label label={getEmbeddedLabel('My requests')} /></div>
-    {#if myRequests.length === 0}
-      <div class="empty">
-        <!-- svelte-ignore a11y-click-events-have-key-events -->
-        <!-- svelte-ignore a11y-no-static-element-interactions -->
-        <span class="link" on:click={newRequest}><Label label={getEmbeddedLabel('Request a device')} /></span>
-      </div>
-    {:else}
-      {#each myRequests as t (t._id)}
-        <div class="ticket-row">
-          <DocNavLink object={t}><span class="key">{t.key}</span></DocNavLink>
-          <span class="grow">{t.title}</span>
-          <span class="muted">{t.type}</span>
-          <span class="muted">{t.priority}</span>
-          <span class="muted">{t.status}</span>
-          <span class="muted">{ago(t.modifiedOn)}</span>
-        </div>
-      {/each}
-    {/if}
-  </section>
+  <Section label={getEmbeddedLabel('My requests')} spaceBeforeContent>
+    <svelte:fragment slot="header">
+      <span class="antiSection-header__counter ml-2">{myDocs.length}</span>
+    </svelte:fragment>
+    <svelte:fragment slot="content">
+      {#if viewOptions !== undefined && viewlet !== undefined}
+        <List
+          bind:this={myList}
+          readonly
+          _class={imanCore.class.Ticket}
+          {viewOptions}
+          baseMenuClass={imanCore.class.Ticket}
+          viewOptionsConfig={viewlet.viewOptions?.other}
+          config={preference?.config ?? viewlet.config}
+          configurations={undefined}
+          query={myQuery}
+          {options}
+          flatHeaders
+          disableHeader
+          listProvider={myProvider}
+          selectedObjectIds={$mySelection ?? []}
+          on:row-focus={(e) => myProvider.updateFocus(e.detail ?? undefined)}
+          on:content={(e) => {
+            myProvided = true
+            myDocs = e.detail
+            myProvider.update(e.detail)
+          }}
+        />
+        {#if myProvided && myDocs.length === 0}
+          <!-- svelte-ignore a11y-click-events-have-key-events -->
+          <!-- svelte-ignore a11y-no-static-element-interactions -->
+          <div class="flex-center content-color p-4 cursor-pointer" on:click={newRequest}>
+            <Label label={getEmbeddedLabel('Request a device')} />
+          </div>
+        {/if}
+      {/if}
+    </svelte:fragment>
+  </Section>
 </Scroller>
-
-<style lang="scss">
-  .title {
-    font-weight: 600;
-  }
-  section {
-    padding: 1rem 2rem;
-  }
-  .section-title {
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-    color: var(--theme-content-color);
-  }
-  .ticket-row {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--theme-divider-color);
-  }
-  .key {
-    font-weight: 500;
-  }
-  .grow {
-    flex-grow: 1;
-  }
-  .muted {
-    color: var(--theme-darker-color);
-    font-size: 0.8125rem;
-  }
-  .empty {
-    color: var(--theme-darker-color);
-    padding: 0.5rem 0;
-  }
-  .link {
-    cursor: pointer;
-    color: var(--theme-link-color);
-  }
-</style>

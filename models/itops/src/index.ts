@@ -13,7 +13,7 @@
 // limitations under the License.
 //
 
-import { type Ref } from '@hcengineering/core'
+import { type Ref, SortingOrder } from '@hcengineering/core'
 import { type Builder, Mixin, Prop, TypeRef } from '@hcengineering/model'
 import core from '@hcengineering/model-core'
 import view from '@hcengineering/model-view'
@@ -47,12 +47,68 @@ export function createModel (builder: Builder): void {
     component: itops.component.TicketDetail
   })
 
+  // List viewlet driving the inbox sections (rendered via view-resources List).
+  builder.createDoc(
+    view.class.Viewlet,
+    core.space.Model,
+    {
+      attachTo: imanCore.class.Ticket,
+      descriptor: view.viewlet.List,
+      props: {
+        baseMenuClass: imanCore.class.Ticket
+      },
+      viewOptions: {
+        groupBy: [],
+        orderBy: [['modifiedOn', SortingOrder.Descending]],
+        other: []
+      },
+      configOptions: {
+        strict: true
+      },
+      config: [
+        {
+          key: '',
+          label: getEmbeddedLabel('Priority'),
+          presenter: itops.component.PriorityPresenter,
+          displayProps: { key: 'priority', fixed: 'left' }
+        },
+        {
+          key: '',
+          label: getEmbeddedLabel('ID'),
+          presenter: itops.component.TicketPresenter,
+          displayProps: { key: 'ticket', fixed: 'left' }
+        },
+        {
+          key: 'title',
+          displayProps: { key: 'title', grow: true }
+        },
+        {
+          key: '',
+          label: getEmbeddedLabel('Status'),
+          presenter: itops.component.StatusPresenter,
+          displayProps: { key: 'status' }
+        },
+        {
+          key: '',
+          label: getEmbeddedLabel('Requester'),
+          presenter: itops.component.RequesterPresenter,
+          displayProps: { key: 'requester' }
+        },
+        {
+          key: 'modifiedOn',
+          displayProps: { key: 'modifiedOn', fixed: 'right', dividerBefore: true }
+        }
+      ]
+    },
+    itops.viewlet.Tickets
+  )
+
   builder.createDoc(
     workbench.class.Application,
     core.space.Model,
     {
       label: getEmbeddedLabel('ITOps'),
-      icon: view.icon.Views,
+      icon: view.icon.TodoList,
       alias: itopsId,
       hidden: false,
       position: 'top',
@@ -62,7 +118,7 @@ export function createModel (builder: Builder): void {
           {
             id: 'tickets',
             label: getEmbeddedLabel('Tickets'),
-            icon: view.icon.Views,
+            icon: view.icon.TodoList,
             component: itops.component.Tickets,
             position: 'top'
           }

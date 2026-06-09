@@ -16,13 +16,21 @@
 import { type Resources } from '@hcengineering/platform'
 
 import NewDeviceTicket from './components/NewDeviceTicket.svelte'
+import PriorityPresenter from './components/PriorityPresenter.svelte'
+import RequesterPresenter from './components/RequesterPresenter.svelte'
+import StatusPresenter from './components/StatusPresenter.svelte'
 import TicketDetail from './components/TicketDetail.svelte'
+import TicketPresenter from './components/TicketPresenter.svelte'
 import Tickets from './components/Tickets.svelte'
 
 export default async (): Promise<Resources> => ({
   component: {
     Tickets,
     NewDeviceTicket,
-    TicketDetail
+    TicketDetail,
+    PriorityPresenter,
+    StatusPresenter,
+    TicketPresenter,
+    RequesterPresenter
   }
 })

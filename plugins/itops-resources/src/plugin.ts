@@ -13,14 +13,23 @@
 // limitations under the License.
 //
 
+import type { Ref } from '@hcengineering/core'
 import itops, { itopsId } from '@hcengineering/itops'
 import { mergeIds } from '@hcengineering/platform'
+import type { Viewlet } from '@hcengineering/view'
 import type { AnyComponent } from '@hcengineering/ui/src/types'
 
 export default mergeIds(itopsId, itops, {
   component: {
     Tickets: '' as AnyComponent,
     NewDeviceTicket: '' as AnyComponent,
-    TicketDetail: '' as AnyComponent
+    TicketDetail: '' as AnyComponent,
+    PriorityPresenter: '' as AnyComponent,
+    StatusPresenter: '' as AnyComponent,
+    TicketPresenter: '' as AnyComponent,
+    RequesterPresenter: '' as AnyComponent
+  },
+  viewlet: {
+    Tickets: '' as Ref<Viewlet>
   }
 })

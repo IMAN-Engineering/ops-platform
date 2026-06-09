@@ -16,11 +16,12 @@
   import { createEventDispatcher } from 'svelte'
   import { type AttachedData, generateId, getCurrentAccount, type Markup, type Ref } from '@hcengineering/core'
   import { Card, getClient } from '@hcengineering/presentation'
-  import { getEmbeddedLabel } from '@hcengineering/platform'
+  import { type Asset, getEmbeddedLabel } from '@hcengineering/platform'
   import { EmptyMarkup } from '@hcengineering/text'
   import { StyledTextBox } from '@hcengineering/text-editor-resources'
-  import { Button, EditBox, eventToHTMLElement, Label, SelectPopup, showPopup } from '@hcengineering/ui'
+  import { Button, EditBox, eventToHTMLElement, SelectPopup, showPopup } from '@hcengineering/ui'
   import { openDocFromRef, ObjectBox } from '@hcengineering/view-resources'
+  import tracker from '@hcengineering/tracker'
   import imanCore, { type CatalogItem, type Ticket, type TicketPriority } from '@hcengineering/iman-core'
   import itops, { type DeviceTicket } from '@hcengineering/itops'
 
@@ -33,11 +34,18 @@
   let priority: TicketPriority = 'MEDIUM'
   let description: Markup = EmptyMarkup
 
+  // Reuse tracker's priority icon set so the field reads as native Huly.
+  const priorityIcon: Record<TicketPriority, Asset> = {
+    URGENT: tracker.icon.PriorityUrgent,
+    HIGH: tracker.icon.PriorityHigh,
+    MEDIUM: tracker.icon.PriorityMedium,
+    LOW: tracker.icon.PriorityLow
+  }
   const priorities: Array<{ id: TicketPriority, label: string }> = [
-    { id: 'LOW', label: 'Low' },
-    { id: 'MEDIUM', label: 'Medium' },
+    { id: 'URGENT', label: 'Urgent' },
     { id: 'HIGH', label: 'High' },
-    { id: 'URGENT', label: 'Urgent' }
+    { id: 'MEDIUM', label: 'Medium' },
+    { id: 'LOW', label: 'Low' }
   ]
   $: priorityLabel = priorities.find((p) => p.id === priority)?.label ?? 'Medium'
 
@@ -46,7 +54,7 @@
   function selectPriority (ev: MouseEvent): void {
     showPopup(
       SelectPopup,
-      { value: priorities.map((p) => ({ id: p.id, text: p.label })) },
+      { value: priorities.map((p) => ({ id: p.id, icon: priorityIcon[p.id], text: p.label })) },
       eventToHTMLElement(ev),
       (res) => {
         if (res != null) priority = res as TicketPriority
@@ -94,10 +102,28 @@
   {canSave}
   okLabel={getEmbeddedLabel('Submit')}
   on:close={() => dispatch('close')}
+  on:changeContent
 >
-  <div class="form">
-    <div class="row">
-      <span class="caption"><Label label={getEmbeddedLabel('Device model')} /></span>
+  <div id="ticket-title" class="m-3 clear-mins">
+    <EditBox
+      bind:value={title}
+      placeholder={getEmbeddedLabel('Ticket title')}
+      kind={'large-style'}
+      autoFocus
+      fullSize
+    />
+  </div>
+  <div id="ticket-description" class="m-3 clear-mins">
+    <StyledTextBox
+      alwaysEdit
+      showButtons={false}
+      bind:content={description}
+      placeholder={getEmbeddedLabel('Why do you need this device?')}
+    />
+  </div>
+
+  <svelte:fragment slot="pool">
+    <div id="device-editor">
       <ObjectBox
         _class={imanCore.class.CatalogItem}
         bind:value={model}
@@ -105,52 +131,18 @@
         label={getEmbeddedLabel('Select a device')}
         searchField={'name'}
         kind={'regular'}
-        size={'medium'}
+        size={'large'}
         showNavigate={false}
       />
     </div>
-
-    <div class="row">
-      <span class="caption"><Label label={getEmbeddedLabel('Title')} /></span>
-      <EditBox bind:value={title} placeholder={getEmbeddedLabel('Short summary')} kind={'default'} autoFocus />
-    </div>
-
-    <div class="row">
-      <span class="caption"><Label label={getEmbeddedLabel('Priority')} /></span>
-      <Button label={getEmbeddedLabel(priorityLabel)} kind={'regular'} size={'medium'} on:click={selectPriority} />
-    </div>
-
-    <div class="row column">
-      <span class="caption"><Label label={getEmbeddedLabel('Justification')} /></span>
-      <StyledTextBox
-        alwaysEdit
-        showButtons={false}
-        bind:content={description}
-        placeholder={getEmbeddedLabel('Why do you need this device?')}
+    <div id="priority-editor">
+      <Button
+        icon={priorityIcon[priority]}
+        label={getEmbeddedLabel(priorityLabel)}
+        kind={'regular'}
+        size={'large'}
+        on:click={selectPriority}
       />
     </div>
-  </div>
+  </svelte:fragment>
 </Card>
-
-<style lang="scss">
-  .form {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    min-width: 32rem;
-  }
-  .row {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-
-    &.column {
-      flex-direction: column;
-      align-items: stretch;
-    }
-  }
-  .caption {
-    min-width: 8rem;
-    color: var(--theme-content-color);
-  }
-</style>
