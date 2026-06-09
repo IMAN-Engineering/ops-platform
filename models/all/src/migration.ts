@@ -35,6 +35,7 @@ import { githubOperation, githubOperationPreTime } from '@hcengineering/model-gi
 import { gmailOperation } from '@hcengineering/model-gmail'
 import { guestOperation } from '@hcengineering/model-guest'
 import { hrOperation } from '@hcengineering/model-hr'
+import { imanCoreId, imanCoreOperation } from '@hcengineering/model-iman-core'
 import { inboxId, inboxOperation } from '@hcengineering/model-inbox'
 import { inventoryOperation } from '@hcengineering/model-inventory'
 import { leadOperation } from '@hcengineering/model-lead'
@@ -112,5 +113,6 @@ export const migrateOperations: [string, MigrateOperation][] = [
   [inboxId, inboxOperation],
   [processId, processOperation],
   [communicationId, communicationOperation],
-  [recorderId, recorderOperation]
+  [recorderId, recorderOperation],
+  [imanCoreId, imanCoreOperation]
 ]

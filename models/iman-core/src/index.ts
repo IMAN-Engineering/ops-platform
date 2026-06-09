@@ -27,6 +27,7 @@ import { defineCatalog } from './catalog'
 export { imanCoreId } from '@hcengineering/iman-core'
 export { default } from '@hcengineering/iman-core'
 export * from './types'
+export { imanCoreOperation } from './migration'
 
 export function createModel (builder: Builder): void {
   builder.createModel(TTicket, TApprovalChain, TApprovalStep, TApprovalAction, TCatalogItem)
